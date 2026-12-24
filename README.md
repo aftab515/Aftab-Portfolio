@@ -43,4 +43,4 @@ npm run dev
 The 3D view is built with three.js. It lowers its resolution on slower computers and stays still
 for visitors who ask for reduced motion. Without WebGL, all of the text still works.
 
-The contact form sends through [FormSubmit](https://formsubmit.co), which emails each message to the address in `src/content.js`. A new address has to be confirmed once, from the email FormSubmit sends after the first message.
+The contact form opens WhatsApp with the message filled in. To receive messages by email instead, get a free access key from [Web3Forms](https://web3forms.com) and put it in `contactKey` in `src/content.js`.

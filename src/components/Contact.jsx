@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { links } from "../content";
+import { contactKey, links } from "../content";
 
-// FormSubmit emails each message to this address. There is no account, key or mailbox connection:
-// it only needs the address to be confirmed once, from the email it sends after the first message.
-const ENDPOINT = `https://formsubmit.co/ajax/${links.email}`;
+// Web3Forms emails each message to the inbox its access key was made for. The key is public by
+// design: it can only send to that inbox. Without a key, the form opens WhatsApp instead.
+const ENDPOINT = "https://api.web3forms.com/submit";
 
-const EMPTY = { name: "", email: "", message: "", _honey: "" };
+const EMPTY = { name: "", email: "", message: "" };
 
 export default function Contact({ name, onMessage }) {
   const [form, setForm] = useState(EMPTY);
@@ -15,31 +15,32 @@ export default function Contact({ name, onMessage }) {
   const [status, setStatus] = useState("idle");
   const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
+  const byEmail = Boolean(contactKey);
+  // The visitor's text, ready to pass on by WhatsApp or email.
+  const written = encodeURIComponent([form.message, [form.name, form.email].filter(Boolean).join(", ")].join("\n\n"));
+  const whatsapp = `${links.whatsapp}?text=${written}`;
+
   const submit = async (e) => {
     e.preventDefault();
+    if (!byEmail) {
+      window.open(whatsapp, "_blank", "noopener");
+      setStatus("opened");
+      return;
+    }
     setStatus("sending");
     try {
-      const response = await fetch(ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          ...form,
-          _subject: `Portfolio message from ${form.name}`,
-          _template: "table",
-        }),
-      });
-      // A refused message can still come back with status 200, so read the answer too.
+      const body = new FormData(e.currentTarget);
+      body.append("access_key", contactKey);
+      body.append("subject", `Portfolio message from ${form.name}`);
+      const response = await fetch(ENDPOINT, { method: "POST", headers: { Accept: "application/json" }, body });
       const result = await response.json();
-      if (!response.ok || String(result.success) !== "true") throw new Error(result.message);
+      if (!response.ok || !result.success) throw new Error(result.message);
       setForm(EMPTY);
       setStatus("sent");
     } catch {
       setStatus("failed");
     }
   };
-
-  // If sending fails, the visitor can still pass on what they wrote.
-  const written = encodeURIComponent(`${form.message}\n\n${form.name}, ${form.email}`);
 
   return (
     <section data-stop className="right" id="contact">
@@ -60,20 +61,23 @@ export default function Contact({ name, onMessage }) {
         <form onSubmit={submit}>
           <label htmlFor="name">Your name</label>
           <input id="name" name="name" autoComplete="name" required value={form.name} onChange={change} />
-          <label htmlFor="email">Your email</label>
-          <input id="email" name="email" type="email" autoComplete="email" required value={form.email} onChange={change} />
+          {byEmail && <label htmlFor="email">Your email</label>}
+          {byEmail && <input id="email" name="email" type="email" autoComplete="email" required value={form.email} onChange={change} />}
           <label htmlFor="message">Your message</label>
           <textarea id="message" name="message" rows="6" required value={form.message} onChange={change} />
-          <input className="trap" name="_honey" tabIndex={-1} autoComplete="off" aria-hidden="true" value={form._honey} onChange={change} />
+          {byEmail && <input className="trap" type="checkbox" name="botcheck" tabIndex={-1} aria-hidden="true" />}
           <button className="button primary" type="submit" disabled={status === "sending"}>
-            {status === "sending" ? "Sending message" : "Send message"}
+            {!byEmail ? "Send on WhatsApp" : status === "sending" ? "Sending message" : "Send message"}
           </button>
           <p role="status">
             {status === "sent" && "Message sent. I’ll reply by email."}
+            {status === "opened" && (
+              <>WhatsApp has your message ready to send. If it didn’t open, <a href={whatsapp}>open it here</a>.</>
+            )}
             {status === "failed" && (
               <>
                 The message didn’t send. Your text is still here, so you can send it
-                by <a href={`${links.whatsapp}?text=${written}`}>WhatsApp</a> or <a href={`mailto:${links.email}?subject=Lesson&body=${written}`}>email</a> instead.
+                by <a href={whatsapp}>WhatsApp</a> or <a href={`mailto:${links.email}?subject=Lesson&body=${written}`}>email</a> instead.
               </>
             )}
           </p>

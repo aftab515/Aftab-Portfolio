@@ -9,6 +9,10 @@ export const links = {
   tutorocean: "https://www.tutorocean.com/tutor/Aftab792",
 };
 
+// Web3Forms access key for the contact form (free, from web3forms.com). While it is empty, the
+// form sends through WhatsApp.
+export const contactKey = "";
+
 export const subjects = [
   {
     title: "O Level, IGCSE, GCSE, AP and A Level",
