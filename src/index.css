@@ -144,6 +144,7 @@ tr.on td { background: var(--gold); color: var(--ink); font-weight: 700; }
 textarea { resize: vertical; }
 #contact form .button { margin-top: 1.4rem; }
 #contact form p { margin-top: 1rem; }
+#contact [role="status"] .button { display: table; margin: 0.9rem 0; }
 .trap { position: absolute; left: -9999px; }
 footer {
   position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem;

@@ -32,7 +32,13 @@ export default function Contact({ name, onMessage }) {
       const body = new FormData(e.currentTarget);
       body.append("access_key", contactKey);
       body.append("subject", `Portfolio message from ${form.name}`);
-      const response = await fetch(ENDPOINT, { method: "POST", headers: { Accept: "application/json" }, body });
+      const response = await fetch(ENDPOINT, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body,
+        // A service that hangs counts as failed, so the visitor gets the WhatsApp button.
+        signal: AbortSignal.timeout(15000),
+      });
       const result = await response.json();
       if (!response.ok || !result.success) throw new Error(result.message);
       setForm(EMPTY);
@@ -76,8 +82,9 @@ export default function Contact({ name, onMessage }) {
             )}
             {status === "failed" && (
               <>
-                The message didn’t send. Your text is still here, so you can send it
-                by <a href={whatsapp}>WhatsApp</a> or <a href={`mailto:${links.email}?subject=Lesson&body=${written}`}>email</a> instead.
+                The message didn’t send, but your text is still here.
+                <a className="button primary" href={whatsapp} target="_blank" rel="noopener">Send it on WhatsApp</a>
+                or <a href={`mailto:${links.email}?subject=Lesson&body=${written}`}>send it by email</a>.
               </>
             )}
           </p>
