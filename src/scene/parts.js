@@ -89,7 +89,7 @@ export function makeKeys(scene) {
     group.add(key);
     return { key, face, letter: "", press: 0 };
   });
-  print(group, "INPUT", -6.6, -4.4);
+  print(group, "INPUT", -7.4, 3);
   let text = "";
   return {
     setText(next) {
