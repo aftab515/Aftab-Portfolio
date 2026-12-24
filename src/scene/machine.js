@@ -1,0 +1,224 @@
+import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { makeBoard } from "./board";
+import { ORDER, PLACES } from "./layout";
+import { chipX, makeBits, makeDisk, makeFans, makeKeys, makeMemory, makeProcessor, makeScreen } from "./parts";
+
+// For each stop: where the camera sits and looks, relative to the part, on arrival and on leaving.
+// `width` is how much of the scene must fit across the free part of the window.
+const SHOTS = {
+  top: { from: [-6, 12, 14], to: [-2, 14, 11], look: [0, 1, 0], width: 17 },
+  teaching: { from: [-9, 13, 16], to: [7, 17, 12], look: [0, 1, 0], width: 18 },
+  try: { right: true, from: [-8, 9, 17], to: [6, 13, 16], look: [0, 1, 1], width: 21 },
+  experience: { from: [-4, 7.5, 17], to: [4, 7, 17], look: [0, 5.6, 0], width: 12 },
+  education: { right: true, from: [-9, 11, 17], to: [9, 17, 13], look: [-0.5, 1, 0], width: 22 },
+  projects: { from: [9, 12, 17], to: [-7, 18, 12], look: [0, 1.6, 0], width: 26 },
+  contact: { right: true, from: [-10, 9, 24], to: [-3, 9.5, 25], look: [0, 8, 0], width: 24 },
+};
+
+const ease = (t) => t * t * (3 - 2 * t);
+const clamp = (t) => Math.min(1, Math.max(0, t));
+
+export function startMachine(canvas, { still }) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene();
+  const night = new THREE.Color(0x03140e);
+  scene.background = night;
+  scene.fog = new THREE.Fog(night, 26, 92);
+  const maker = new THREE.PMREMGenerator(renderer);
+  scene.environment = maker.fromScene(new RoomEnvironment(), 0.03).texture;
+  scene.environmentIntensity = 0.3;
+
+  const key = new THREE.DirectionalLight(0xffdcae, 2.1);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  Object.assign(key.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 90 });
+  key.shadow.bias = -0.0006;
+  key.shadow.normalBias = 0.05;
+  const rim = new THREE.DirectionalLight(0x9fe0ff, 0.35);
+  scene.add(key, key.target, rim, rim.target);
+
+  const board = makeBoard(scene);
+  const keys = makeKeys(scene);
+  const processor = makeProcessor(scene, board);
+  const bits = makeBits(scene, board);
+  const memory = makeMemory(scene, board);
+  const screen = makeScreen(scene, board);
+  const moving = [keys, bits, memory, makeDisk(scene), makeFans(scene, board)];
+
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.5, 160);
+  const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
+  const composer = new EffectComposer(renderer, target);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.5, 0.55, 0.92);
+  composer.addPass(new RenderPass(scene, camera));
+  composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+
+  let ratio = Math.min(window.devicePixelRatio, 1.75);
+  let width = 0;
+  let height = 0;
+  let tall = false;
+  const resize = () => {
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    tall = width < 900;
+    camera.aspect = width / height;
+    renderer.setPixelRatio(ratio);
+    renderer.setSize(width, height, false);
+    composer.setPixelRatio(ratio);
+    composer.setSize(width, height);
+    draw();
+  };
+
+  // Turns a stop and its progress into a camera position. The chosen chip leads in the memory stop.
+  const shot = (index, t, role, out) => {
+    const id = ORDER[index];
+    const s = SHOTS[id];
+    const [px, pz] = PLACES[id];
+    const span = id === "top" ? Math.max(s.width, keys.width() + 3) : s.width;
+    const free = tall ? 0.94 : 0.56;
+    const across = 2 * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect * free;
+    const distance = span / across;
+    const slide = id === "experience" ? chipX(role) : 0;
+    out.look.set(px + s.look[0] + slide, s.look[1], pz + s.look[2]);
+    out.eye.set(
+      s.from[0] + (s.to[0] - s.from[0]) * t - s.look[0],
+      s.from[1] + (s.to[1] - s.from[1]) * t - s.look[1],
+      s.from[2] + (s.to[2] - s.from[2]) * t - s.look[2]
+    ).normalize().multiplyScalar(distance).add(out.look);
+    out.side = s.right ? -1 : 1;
+    return out;
+  };
+
+  const a = { eye: new THREE.Vector3(), look: new THREE.Vector3() };
+  const b = { eye: new THREE.Vector3(), look: new THREE.Vector3() };
+  const goal = { place: 0, inside: 0, role: 0 };
+  const now = { ...goal };
+  const look = new THREE.Vector3();
+  const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
+
+  const aim = () => {
+    const i = Math.min(ORDER.length - 1, Math.floor(now.place));
+    const mix = ease(now.place - i);
+    shot(i, mix > 0 ? 1 : now.inside, now.role, a);
+    let side = a.side;
+    if (mix > 0) {
+      shot(i + 1, 0, i + 1 === 3 ? 0 : now.role, b);
+      a.eye.lerp(b.eye, mix);
+      a.look.lerp(b.look, mix);
+      a.eye.y += Math.sin(mix * Math.PI) * 5;
+      side += (b.side - side) * mix;
+    }
+    look.copy(a.look);
+    camera.position.copy(a.eye);
+    camera.position.x += pointer.sx * 1.6;
+    camera.position.y += pointer.sy * 0.9;
+    camera.lookAt(look);
+    // Slide the picture away from the text: sideways on wide screens, upwards on phones.
+    camera.setViewOffset(width, height, tall ? 0 : -side * width * 0.21, tall ? height * 0.24 : 0, width, height);
+    key.target.position.set(look.x, 0, look.z);
+    key.position.set(look.x - 16, 30, look.z - 12);
+    rim.target.position.copy(key.target.position);
+    rim.position.set(look.x + 20, 12, look.z - 22);
+    scene.fog.near = camera.position.distanceTo(look) + 6;
+    scene.fog.far = scene.fog.near + 62;
+  };
+
+  let time = 0;
+  const step = (dt) => {
+    time += dt;
+    board.setTime(still ? 2.2 : time);
+    moving.forEach((part) => part.tick(dt, time, still));
+    const k = still ? 1 : 1 - Math.exp(-dt * 5);
+    now.place += (goal.place - now.place) * k;
+    now.inside += (goal.inside - now.inside) * k;
+    now.role += (goal.role - now.role) * k;
+    pointer.sx += (pointer.x - pointer.sx) * k * 0.6;
+    pointer.sy += (pointer.y - pointer.sy) * k * 0.6;
+    aim();
+    composer.render();
+  };
+
+  let queued = 0;
+  function draw() {
+    if (!still || queued) return;
+    queued = requestAnimationFrame(() => { queued = 0; step(0.016); });
+  }
+
+  let frame = 0;
+  let last = 0;
+  let slow = 0;
+  const loop = (stamp) => {
+    frame = requestAnimationFrame(loop);
+    const gap = (stamp - last) / 1000;
+    last = stamp;
+    step(Math.min(gap, 0.05));
+    // Lower the resolution, then drop the glow, on computers that can't keep up.
+    slow = gap > 0.03 && gap < 0.5 ? slow + 1 : Math.max(0, slow - 1);
+    if (slow > 40) {
+      slow = 0;
+      if (ratio > 0.8) { ratio = Math.max(0.75, ratio * 0.75); resize(); }
+      else bloom.enabled = false;
+    }
+  };
+  const play = () => {
+    cancelAnimationFrame(frame);
+    if (!still && !document.hidden) { last = performance.now(); frame = requestAnimationFrame(loop); }
+  };
+  const move = (e) => {
+    if (still || e.pointerType === "touch") return;
+    pointer.x = e.clientX / width - 0.5;
+    pointer.y = 0.5 - e.clientY / height;
+  };
+
+  const watcher = new ResizeObserver(resize);
+  watcher.observe(canvas);
+  document.addEventListener("visibilitychange", play);
+  window.addEventListener("pointermove", move, { passive: true });
+  play();
+
+  return {
+    setScroll(place, inside, role) {
+      Object.assign(goal, { place: clamp(place / 6) * 6, inside, role });
+      memory.setActive(Math.round(role));
+      draw();
+    },
+    setName(shown, codes, greeting) {
+      keys.setText(shown);
+      processor.setText(shown, codes);
+      board.setCodes(codes);
+      this.greeting = greeting;
+      screen.setText(greeting, this.message);
+      draw();
+    },
+    setMessage(message) {
+      this.message = message;
+      screen.setText(this.greeting, message);
+      draw();
+    },
+    setBits(value) { bits.setValue(value); draw(); },
+    stop() {
+      cancelAnimationFrame(frame);
+      cancelAnimationFrame(queued);
+      watcher.disconnect();
+      document.removeEventListener("visibilitychange", play);
+      window.removeEventListener("pointermove", move);
+      scene.traverse((o) => {
+        o.geometry?.dispose();
+        [o.material].flat().forEach((m) => { m?.map?.dispose(); m?.dispose(); });
+      });
+      composer.dispose();
+      maker.dispose();
+      renderer.dispose();
+    },
+  };
+}

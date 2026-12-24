@@ -15,12 +15,11 @@ function character(value) {
   return value > 32 && value < 127 ? String.fromCharCode(value) : "not printable";
 }
 
-function Register() {
-  const [value, setValue] = useState(65);
+function Register({ value, setValue }) {
   return (
     <article className="exercise">
       <h3>Flip the bits</h3>
-      <p>Each switch is worth the number above it. Can you make the letter Z?</p>
+      <p>These switches drive the red lights on the board. Each is worth the number above it. Can you make the letter Z?</p>
       <div className="bits">
         {PLACES.map((place) => {
           const on = Boolean(value & place);
@@ -87,12 +86,13 @@ function Gates() {
   );
 }
 
-export default function Lab() {
+export default function Lab({ value, setValue }) {
   return (
-    <section className="lab" id="try">
-      <div className="wrap">
-        <h2>Try two questions from the syllabus</h2>
-        <div className="exercises"><Register /><Gates /></div>
+    <section data-stop className="right" id="try">
+      <div className="column">
+        <h2>Now you control the bits</h2>
+        <Register value={value} setValue={setValue} />
+        <Gates />
       </div>
     </section>
   );

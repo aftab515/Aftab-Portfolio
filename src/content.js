@@ -20,7 +20,7 @@ export const subjects = [
   },
   {
     title: "University courses",
-    text: "Theory of Automata, Operating Systems, Compiler Construction and Software Engineering, which I taught at college level for two years.",
+    text: "Theory of Automata, Operating Systems, Compiler Construction and Software Engineering, which I taught at college level for two years. I also help with assignments and interview preparation.",
   },
   {
     title: "Web development",
@@ -28,21 +28,33 @@ export const subjects = [
   },
 ];
 
-export const skills =
-  "Computer Science education, IGCSE, mathematics, Python, JavaScript, C, C++, React, Node.js, HTML, CSS, data structures and algorithms, computer architecture, student counselling, online tutoring, team leadership";
+export const about = [
+  "I teach Computer Science the way I learned it: by building things, not just memorising syllabus points.",
+  "I teach O Level Computer Science and junior mathematics at The City School. I also run LearnCSwithAftab, my own tutoring practice, for students in Pakistan and abroad through Preply, TutorOcean and TeacherOn.",
+  "Before teaching I was a frontend developer at NetixSol and on Upwork. I have built real interfaces, so I can show students how a concept works in practice, and that makes the theory stick.",
+];
+
+export const skills = [
+  { title: "Teaching", list: ["O Level and IGCSE", "Exam technique", "Mathematics", "Student counselling", "Online tutoring", "Mentorship"] },
+  { title: "Languages", list: ["Python", "JavaScript", "TypeScript", "C", "C++", "HTML 5", "CSS 3"] },
+  { title: "Frameworks and data", list: ["React", "Redux Toolkit", "Tailwind CSS", "Three.js", "Node.js", "MongoDB"] },
+  { title: "Tools", list: ["Git", "Docker", "Figma"] },
+  { title: "Computer Science", list: ["Data structures", "Algorithms", "Computer architecture", "Networks", "Operating systems", "IT support"] },
+  { title: "Leadership", list: ["Team leadership", "Workshops", "Career guidance"] },
+];
 
 export const lessons =
-  "In person, or online over Zoom, Google Meet or Microsoft Teams. I have taught learners in the UK, the UAE, Saudi Arabia and North America.";
+  "I teach in English and Urdu, in person or online over Zoom, Google Meet and Microsoft Teams. My students have been in the UK, the UAE, Saudi Arabia and North America.";
 
 export const training =
   "In 2026 I completed PGCC Summer Training, where I was given the title “The Thoughtful Scholar”, and an ICT training at The City School on teaching strong foundations and using AI in class.";
 
-// Dates are [year, month]. `to: null` means the role is current.
+// `short` is printed on the memory chip. Dates are [year, month]. `to: null` means the role is current.
 export const roles = [
   {
     title: "Computer Science Teacher",
     org: "The City School",
-    kind: "teach",
+    short: "City School",
     from: [2025, 8],
     to: null,
     meta: "Full-time, Faisalabad",
@@ -51,7 +63,7 @@ export const roles = [
   {
     title: "Computer Science Tutor",
     org: "TutorOcean",
-    kind: "teach",
+    short: "TutorOcean",
     from: [2025, 4],
     to: null,
     meta: "Freelance, online",
@@ -60,7 +72,7 @@ export const roles = [
   {
     title: "Educator",
     org: "Preply",
-    kind: "teach",
+    short: "Preply",
     from: [2024, 4],
     to: null,
     meta: "Freelance, online",
@@ -69,7 +81,7 @@ export const roles = [
   {
     title: "Campus Coordinator",
     org: "Piaas Academy of Science, Campus 2",
-    kind: "teach",
+    short: "Piaas Academy",
     from: [2024, 4],
     to: [2025, 5],
     meta: "Part-time, Punjab",
@@ -78,7 +90,7 @@ export const roles = [
   {
     title: "Professor of Computer Science",
     org: "Aspire Group of Colleges",
-    kind: "teach",
+    short: "Aspire Colleges",
     from: [2023, 5],
     to: [2025, 7],
     meta: "Full-time, Faisalabad",
@@ -87,7 +99,7 @@ export const roles = [
   {
     title: "Frontend Developer",
     org: "Upwork",
-    kind: "code",
+    short: "Upwork",
     from: [2022, 2],
     to: [2024, 1],
     meta: "Freelance, remote",
@@ -96,25 +108,43 @@ export const roles = [
   {
     title: "Frontend Developer",
     org: "NetixSol",
-    kind: "code",
+    short: "NetixSol",
     from: [2021, 1],
     to: [2022, 10],
     meta: "Full-time, Faisalabad",
-    text: "I built responsive, cross-browser interfaces with React and worked across teams using Git.",
+    text: "I built responsive, cross-browser interfaces with HTML, CSS, JavaScript and React, improved their performance, worked across teams and kept version control in Git.",
   },
   {
     title: "Bootcamp Intern",
     org: "Gamicacloud",
-    kind: "code",
+    short: "Gamicacloud",
     from: [2020, 9],
     to: [2020, 12],
     meta: "Internship, Faisalabad",
-    text: "I evaluated the ten modules of an IT bootcamp and proposed improvements to its curriculum and delivery.",
+    text: "I evaluated the ten modules of an IT bootcamp, led three improvement initiatives for its curriculum, support and delivery, and presented an IT Bootcamp Learning Enhancement Model.",
+  },
+  {
+    title: "Director of Training and IT Operations",
+    org: "VU Campus Base Trainings and Workshops",
+    short: "VU Training",
+    from: [2020, 6],
+    to: [2021, 10],
+    meta: "Virtual University of Pakistan",
+    text: "I ran IT operations, organised training and workshops, supported final year projects and guided students towards internships and careers.",
+  },
+  {
+    title: "Vice President",
+    org: "VU IT Club, Campus Base",
+    short: "VU IT Club",
+    from: [2019, 12],
+    to: [2021, 10],
+    meta: "Virtual University of Pakistan",
+    text: "I guided 150 volunteers, planned the club’s technology, led teams on infrastructure and security, and reported on IT performance each semester.",
   },
   {
     title: "IT Support Specialist",
     org: "Alpha Computers",
-    kind: "support",
+    short: "Alpha Computers",
     from: [2010, 3],
     to: [2017, 11],
     meta: "Part-time, Faisalabad",
@@ -129,7 +159,7 @@ export const education = [
     dates: "2017 to 2021",
     figure: "3.56",
     unit: "GPA out of 4.00",
-    text: "I was Vice President of the campus IT Club, guiding 150 volunteers, and directed the campus training sessions and workshops. My major project was a learning management system for children.",
+    text: "My major project was Child LMS Management, a learning management system for children. I also helped lead the campus IT Club and its workshops.",
   },
   {
     title: "Career-Prep Fellowship",
@@ -159,26 +189,26 @@ export const certificates = [
 export const projects = [
   {
     title: "HireTechTalent",
-    text: "An open-source platform where developers show their skills and find people to build with.",
-    stack: "HTML, JavaScript",
+    text: "An open-source platform where developers show their skills and find people to build with. It has simple navigation and search, so talent is easy to find. June to July 2023.",
+    stack: ["HTML 5", "JavaScript", "Open source"],
     href: "https://github.com/aftab515/HireTechTalent",
   },
   {
     title: "Hoo Bank",
-    text: "A responsive landing page for a modern banking product.",
-    stack: "React, Tailwind CSS",
+    text: "A clean, minimal interface for managing money, with a considered colour scheme and a layout that works on every screen.",
+    stack: ["React", "Tailwind CSS", "JavaScript"],
     href: "https://github.com/aftab515/Hoo-Modren-Bank-UI-",
   },
   {
     title: "Gericht Restaurant",
-    text: "A restaurant site with a menu, a gallery and location details.",
-    stack: "React, CSS",
+    text: "A restaurant website with an immersive look, a menu, a gallery and location details.",
+    stack: ["React", "Bootstrap", "Tailwind CSS"],
     href: "https://github.com/aftab515/Projects-For-Portfolio/tree/master/gericht_restaurant",
   },
   {
-    title: "GPT-3 landing page",
-    text: "A component-based marketing page with gradients and motion.",
-    stack: "React, CSS",
+    title: "Metaverses, a GPT-3 interface",
+    text: "A marketing page built from React components with BEM class names, gradients, gentle animation and a responsive design.",
+    stack: ["React", "Framer Motion", "API integration"],
     href: "https://github.com/aftab515/Projects-For-Portfolio/tree/master/gpt3_alpha",
   },
 ];

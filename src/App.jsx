@@ -1,67 +1,122 @@
-import { certificates, education, lessons, links, projects, skills, subjects, training } from "./content";
-import Hero from "./components/Hero";
+import { useCallback, useMemo, useState } from "react";
+import { about, certificates, education, lessons, links, projects, skills, subjects, training } from "./content";
+import Machine from "./components/Machine";
 import Lab from "./components/Lab";
 import Career from "./components/Career";
 import Contact from "./components/Contact";
 
+const STOPS = [
+  ["teaching", "About"],
+  ["try", "Try it"],
+  ["experience", "Experience"],
+  ["education", "Education"],
+  ["projects", "Projects"],
+  ["contact", "Contact"],
+];
+const RIGHT = ["try", "education", "contact"];
+
 export default function App() {
+  const [typed, setTyped] = useState("");
+  const [bits, setBits] = useState(65);
+  const [message, setMessage] = useState("");
+  const [stop, setStop] = useState("top");
+
+  // The keys hold capital letters only, because those are the codes the bus carries.
+  const letters = typed.normalize("NFD").replace(/[^a-z]/gi, "").toUpperCase().slice(0, 10);
+  const name = letters || "HELLO";
+  const codes = useMemo(() => [...name].map((c) => c.charCodeAt(0)), [name]);
+  const greeting = letters && letters[0] + letters.slice(1).toLowerCase();
+
+  const type = (e) => {
+    setTyped(e.target.value);
+    const last = e.target.value.replace(/[^a-z]/gi, "").slice(-1).toUpperCase();
+    if (last) setBits(last.charCodeAt(0));
+  };
+  const go = useCallback((e) => {
+    e.preventDefault();
+    document.activeElement?.blur();
+    document.getElementById("teaching").scrollIntoView();
+  }, []);
+
   return (
     <>
+      <Machine name={name} greeting={greeting} codes={codes} bits={bits} message={message} onStop={setStop} />
+      <div className={`shade ${RIGHT.includes(stop) ? "at-right" : "at-left"}`} aria-hidden="true" />
       <nav aria-label="Main">
-        <div className="wrap">
-          <a className="name" href="#top">Aftab Sadiq</a>
-          <div>
-            <a href="#teaching">Teaching</a>
-            <a href="#experience">Experience</a>
-            <a href="#projects">Projects</a>
-            <a href="#contact">Contact</a>
-          </div>
+        <a className="name" href="#top">Aftab Sadiq</a>
+        <div>
+          {STOPS.map(([id, title]) => (
+            <a key={id} href={`#${id}`} aria-current={stop === id ? "true" : undefined}>{title}</a>
+          ))}
         </div>
       </nav>
-      <Hero />
       <main>
-        <section className="teaching" id="teaching">
-          <div className="wrap">
-            <h2>What I can help you with</h2>
-            <div className="subjects">
-              {subjects.map((subject) => (
-                <article key={subject.title}>
-                  <h3>{subject.title}</h3>
-                  <p>{subject.text}</p>
-                </article>
-              ))}
-            </div>
-            <p className="skills"><strong>Lessons</strong> {lessons}</p>
-            <p className="skills"><strong>Skills</strong> {skills}</p>
-            <figure>
-              <p className="score">5.0</p>
+        <header data-stop className="left hero" id="top">
+          <div className="column">
+            <h1>Computer Science, taught from the inside.</h1>
+            <p className="lead">
+              I’m Aftab Sadiq, a Computer Science teacher at The City School in Faisalabad. I teach
+              students to build, not just pass.
+            </p>
+            <form className="start" onSubmit={go}>
+              <label htmlFor="visitor">Type your first name and follow it through the machine</label>
               <div>
-                <blockquote>“He explained every concept clearly and gave real-life examples that helped a lot.”</blockquote>
-                <figcaption>
-                  Muhammad, on learning Theory of Automata.{" "}
-                  <a href={links.tutorocean}>Read both student reviews on TutorOcean</a>
-                </figcaption>
+                <input
+                  id="visitor" value={typed} onChange={type} maxLength="24"
+                  autoComplete="given-name" spellCheck="false" placeholder="Hello"
+                />
+                <button className="button" type="submit">Send it</button>
               </div>
+              <p className="code" aria-live="polite">
+                {typed.trim() && !letters
+                  ? "Please use English letters, because the keys only have A to Z."
+                  : <>{name[name.length - 1]} is {codes[codes.length - 1]}, which the computer stores as <b>{codes[codes.length - 1].toString(2).padStart(8, "0")}</b></>}
+              </p>
+            </form>
+          </div>
+        </header>
+
+        <section data-stop className="left" id="teaching">
+          <div className="column">
+            <h2>The processor does the thinking. I teach how.</h2>
+            {about.map((text) => <p key={text}>{text}</p>)}
+            <p>{lessons}</p>
+            <p className="actions">
+              <a className="button" href={links.preply}>Book a lesson on Preply</a>
+              <a className="button plain" href={links.whatsapp}>Message me on WhatsApp</a>
+            </p>
+            <h3 className="sub">What I can help you with</h3>
+            <dl className="subjects">
+              {subjects.map((s) => (
+                <div key={s.title}><dt>{s.title}</dt><dd>{s.text}</dd></div>
+              ))}
+            </dl>
+            <figure>
+              <blockquote>“He explained every concept clearly and gave real-life examples that helped a lot.”</blockquote>
+              <figcaption>
+                Muhammad, on learning Theory of Automata. Rated 5.0 on TutorOcean.{" "}
+                <a href={links.tutorocean}>Read both student reviews</a>
+              </figcaption>
             </figure>
           </div>
         </section>
-        <Lab />
+
+        <Lab value={bits} setValue={setBits} />
         <Career />
-        <section className="education" id="education">
-          <div className="wrap">
-            <h2>Still a student myself</h2>
-            <div className="degrees">
-              {education.map((item) => (
-                <article key={item.title}>
-                  <p className="figure">{item.figure}<span>{item.unit}</span></p>
-                  <h3>{item.title}</h3>
-                  <p className="org">{item.org}, {item.dates}</p>
-                  <p>{item.text}</p>
-                </article>
-              ))}
-            </div>
-            <p className="training">{training}</p>
-            <h3 className="sub">Certificates you can check</h3>
+
+        <section data-stop className="right" id="education">
+          <div className="column">
+            <h2>What I’ve stored so far</h2>
+            {education.map((item) => (
+              <article className="degree" key={item.title}>
+                <p className="figure">{item.figure}<span>{item.unit}</span></p>
+                <h3>{item.title}</h3>
+                <p className="org">{item.org}, {item.dates}</p>
+                <p>{item.text}</p>
+              </article>
+            ))}
+            <p>{training}</p>
+            <h3 className="sub">Twelve certificates you can check</h3>
             <ul className="certificates">
               {certificates.map((item) => (
                 <li key={item.title}>
@@ -72,27 +127,33 @@ export default function App() {
             </ul>
           </div>
         </section>
-        <section className="projects" id="projects">
-          <div className="wrap">
+
+        <section data-stop className="left" id="projects">
+          <div className="column">
             <h2>Things I’ve built</h2>
-            <ul>
+            <ul className="projects">
               {projects.map((project) => (
                 <li key={project.title}>
-                  <a href={project.href}>{project.title}</a>
+                  <h3><a href={project.href}>{project.title}</a></h3>
                   <p>{project.text}</p>
-                  <span>{project.stack}</span>
+                  <p className="org">{project.stack.join(", ")}</p>
                 </li>
               ))}
             </ul>
+            <h3 className="sub">What I work with</h3>
+            <dl className="skills">
+              {skills.map((group) => (
+                <div key={group.title}><dt>{group.title}</dt><dd>{group.list.join(", ")}</dd></div>
+              ))}
+            </dl>
           </div>
         </section>
-        <Contact />
+
+        <Contact name={greeting} onMessage={setMessage} />
       </main>
       <footer>
-        <div className="wrap">
-          <p>Aftab Sadiq, Faisalabad, Pakistan</p>
-          <a href="#top">Back to the bubble sort</a>
-        </div>
+        <p>Aftab Sadiq, Faisalabad, Pakistan</p>
+        <a href="#top">Back to the keyboard</a>
       </footer>
     </>
   );

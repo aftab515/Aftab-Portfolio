@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import emailjs from "@emailjs/browser";
 import { links } from "../content";
 
@@ -9,8 +9,11 @@ const PUBLIC_KEY = "MQvf5zrhZRk09vYMK";
 
 const EMPTY = { name: "", email: "", message: "" };
 
-export default function Contact() {
+export default function Contact({ name, onMessage }) {
   const [form, setForm] = useState(EMPTY);
+  // The name typed on the 3D keys at the start fills in the form.
+  useEffect(() => setForm((f) => ({ ...f, name })), [name]);
+  useEffect(() => onMessage(form.message), [form.message, onMessage]);
   const [status, setStatus] = useState("idle");
   const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -38,13 +41,12 @@ export default function Contact() {
   };
 
   return (
-    <section className="contact" id="contact">
-      <div className="wrap">
-        <div>
+    <section data-stop className="right" id="contact">
+      <div className="column">
           <h2>Tell me what you’re stuck on</h2>
           <p className="lead">
             Send the topic, the exam board and the exam date if there is one. Parents and schools are
-            welcome to write too.
+            welcome to write too. Your message appears on the screen as you type it.
           </p>
           <ul className="ways">
             <li><a href={links.whatsapp}>WhatsApp</a><span>+92 300 7920009</span></li>
@@ -54,7 +56,6 @@ export default function Contact() {
             <li><a href={links.linkedin}>LinkedIn</a><span>in/aftabsadiq1</span></li>
             <li><a href={links.github}>GitHub</a><span>aftab515</span></li>
           </ul>
-        </div>
         <form onSubmit={submit}>
           <label htmlFor="name">Your name</label>
           <input id="name" name="name" autoComplete="name" required value={form.name} onChange={change} />
