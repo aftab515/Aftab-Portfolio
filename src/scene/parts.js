@@ -43,7 +43,7 @@ function stand(scene, id) {
 // White lettering printed on the board, as on a real one.
 function print(group, text, x, z, height = 1.3) {
   const { texture, paint } = picture(1024, 128, (c) => {
-    c.fillStyle = "#eaf4ec";
+    c.fillStyle = "#f7f1e3";
     c.font = `600 104px ${FONT}`;
     c.textBaseline = "middle";
     c.fillText(text, 4, 68);
@@ -67,14 +67,14 @@ export function makeKeys(scene) {
     p.setXYZ(i, p.getX(i) * k, p.getY(i), p.getZ(i) * k);
   }
   shape.computeVertexNormals();
-  const shell = new THREE.MeshPhysicalMaterial({ color: 0xd9cfb8, roughness: 0.45, clearcoat: 0.25, clearcoatRoughness: 0.5 });
-  const base = solid(new RoundedBoxGeometry(1, 0.9, 3.5, 3, 0.2), new THREE.MeshStandardMaterial({ color: 0x1a1d1c, roughness: 0.5 }), 0, 0.45, 0);
+  const shell = new THREE.MeshPhysicalMaterial({ color: 0xe0d4b8, roughness: 0.45, clearcoat: 0.25, clearcoatRoughness: 0.5 });
+  const base = solid(new RoundedBoxGeometry(1, 0.9, 3.5, 3, 0.2), new THREE.MeshStandardMaterial({ color: 0x14182a, roughness: 0.5 }), 0, 0.45, 0);
   group.add(base);
   const keys = Array.from({ length: 10 }, () => {
     const key = new THREE.Group();
     key.add(solid(shape, shell, 0, 0, 0));
     const face = picture(256, 256, (c, letter) => {
-      c.fillStyle = "#14251d";
+      c.fillStyle = "#14204a";
       c.font = `650 215px ${FONT}`;
       c.textAlign = "center";
       c.textBaseline = "middle";
@@ -117,9 +117,9 @@ export function makeKeys(scene) {
 
 export function makeProcessor(scene, { gold }) {
   const group = stand(scene, "teaching");
-  const dark = new THREE.MeshStandardMaterial({ color: 0x141715, roughness: 0.6 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x12162a, roughness: 0.6 });
   group.add(solid(new RoundedBoxGeometry(18, 0.8, 18, 3, 0.3), dark, 0, 0.4, 0));
-  group.add(solid(new RoundedBoxGeometry(14.6, 0.5, 14.6, 2, 0.12), new THREE.MeshStandardMaterial({ color: 0x0a5a3c, roughness: 0.4 }), 0, 0.95, 0));
+  group.add(solid(new RoundedBoxGeometry(14.6, 0.5, 14.6, 2, 0.12), new THREE.MeshStandardMaterial({ color: 0x6d1224, roughness: 0.4 }), 0, 0.95, 0));
   const pads = new THREE.InstancedMesh(new THREE.BoxGeometry(0.24, 0.06, 0.7), gold, 4 * 34);
   const o = new THREE.Object3D();
   for (let i = 0; i < 136; i++) {
@@ -135,7 +135,7 @@ export function makeProcessor(scene, { gold }) {
   group.add(solid(new RoundedBoxGeometry(12.2, 0.5, 12.2, 3, 0.2), metal, 0, 1.4, 0));
   group.add(solid(new RoundedBoxGeometry(10.8, 0.7, 10.8, 3, 0.25), metal, 0, 1.8, 0));
   const etch = picture(1024, 1024, (c, name, codes) => {
-    c.fillStyle = "#1d2522";
+    c.fillStyle = "#172046";
     c.textBaseline = "alphabetic";
     fit(c, name, 700, 230, 880);
     c.fillText(name, 72, 280);
@@ -162,10 +162,10 @@ export function makeBits(scene, { steel }) {
   const lens = new THREE.CapsuleGeometry(0.85, 1.1, 8, 28);
   const rim = new THREE.CylinderGeometry(1.02, 1.02, 0.26, 28);
   const slot = new THREE.MeshStandardMaterial({ color: 0x0d1110, roughness: 0.6 });
-  group.add(solid(new RoundedBoxGeometry(20.6, 1.3, 3.4, 3, 0.2), new THREE.MeshStandardMaterial({ color: 0xb3261e, roughness: 0.42 }), 0, 0.65, 2.8));
+  group.add(solid(new RoundedBoxGeometry(20.6, 1.3, 3.4, 3, 0.2), new THREE.MeshStandardMaterial({ color: 0x8e1a2e, roughness: 0.42 }), 0, 0.65, 2.8));
   const bits = Array.from({ length: 8 }, (_, i) => {
     const x = (i - 3.5) * 2.5;
-    const material = new THREE.MeshPhysicalMaterial({ color: 0x7a0f0a, emissive: 0xff1404, emissiveIntensity: 0, roughness: 0.12, clearcoat: 1 });
+    const material = new THREE.MeshPhysicalMaterial({ color: 0x6b0a18, emissive: 0xff1404, emissiveIntensity: 0, roughness: 0.12, clearcoat: 1 });
     group.add(solid(lens, material, x, 1.5, -1.2), solid(rim, material, x, 0.75, -1.2));
     [-0.3, 0.3].forEach((d) => group.add(solid(new THREE.CylinderGeometry(0.07, 0.07, 0.8, 8), steel, x + d, 0.3, -1.2)));
     group.add(solid(new THREE.BoxGeometry(1.1, 0.06, 2.4), slot, x, 1.31, 2.8));
@@ -194,7 +194,7 @@ export function makeMemory(scene, { gold, plastic }) {
   const group = stand(scene, "experience");
   const long = roles.length * 3.75 + 2;
   group.add(solid(new RoundedBoxGeometry(long + 3, 1.5, 1.9, 2, 0.15), plastic, 0, 0.75, 0));
-  group.add(solid(new THREE.BoxGeometry(long, 9, 0.3), new THREE.MeshPhysicalMaterial({ color: 0x07492f, roughness: 0.35, clearcoat: 0.7 }), 0, 5.6, 0));
+  group.add(solid(new THREE.BoxGeometry(long, 9, 0.3), new THREE.MeshPhysicalMaterial({ color: 0x7a1428, roughness: 0.35, clearcoat: 0.7 }), 0, 5.6, 0));
   const pins = new THREE.InstancedMesh(new THREE.BoxGeometry(0.26, 0.9, 0.36), gold, 80);
   const o = new THREE.Object3D();
   for (let i = 0; i < 80; i++) {
@@ -259,7 +259,7 @@ export function makeDisk(scene) {
   // The sheen stays still while the disk turns, as it does on a real one.
   const sheen = picture(1024, 1024, (c) => {
     const light = c.createConicGradient(0.5, 512, 512);
-    const shades = ["#59625f", "#ffffff", "#6b7572", "#ffe0a6", "#4d5653", "#d9f5e6", "#65706c", "#ffffff", "#59625f"];
+    const shades = ["#565f7c", "#ffffff", "#66708f", "#ffe0a6", "#4a5270", "#d5e0ff", "#626c8a", "#ffffff", "#565f7c"];
     shades.forEach((shade, i) => light.addColorStop(i / (shades.length - 1), shade));
     c.fillStyle = light;
     c.fillRect(0, 0, 1024, 1024);
@@ -293,7 +293,7 @@ export function makeDisk(scene) {
 
 export function makeFans(scene, { steel }) {
   const group = stand(scene, "projects");
-  const shell = new THREE.MeshStandardMaterial({ color: 0x1a1e1d, roughness: 0.42 });
+  const shell = new THREE.MeshStandardMaterial({ color: 0x171b2e, roughness: 0.42 });
   const fin = new THREE.InstancedMesh(new THREE.BoxGeometry(0.1, 1.9, 13), steel, 58);
   const o = new THREE.Object3D();
   for (let i = 0; i < 58; i++) {
@@ -318,7 +318,7 @@ export function makeFans(scene, { steel }) {
     p.setXYZ(i, p.getX(i) + 3.3, p.getY(i) - z * 0.3, z);
   }
   blade.computeVertexNormals();
-  const bladeColor = new THREE.MeshStandardMaterial({ color: 0xe8a33a, roughness: 0.38, side: THREE.DoubleSide });
+  const bladeColor = new THREE.MeshStandardMaterial({ color: 0xe3b04b, roughness: 0.38, side: THREE.DoubleSide });
   const fans = [-6, 6].map((x) => {
     const fan = new THREE.Group();
     fan.position.set(x, 2.9, 0);
@@ -337,19 +337,19 @@ export function makeFans(scene, { steel }) {
 
 export function makeScreen(scene, { steel }) {
   const group = stand(scene, "contact");
-  const shell = new THREE.MeshStandardMaterial({ color: 0x161a19, roughness: 0.4 });
+  const shell = new THREE.MeshStandardMaterial({ color: 0x14182a, roughness: 0.4 });
   const head = new THREE.Group();
   head.position.set(0, 9.4, -1);
   head.rotation.x = -0.06;
   head.add(solid(new RoundedBoxGeometry(22, 13, 0.8, 3, 0.3), shell, 0, 0, 0));
   const view = picture(1280, 752, (c, name, message) => {
-    c.fillStyle = "#04110c";
+    c.fillStyle = "#070f2a";
     c.fillRect(0, 0, 1280, 752);
-    c.fillStyle = "#ffd98a";
+    c.fillStyle = "#ffd27a";
     const hello = name ? `Hello, ${name}` : "Hello";
     fit(c, hello, 600, 230, 1130);
     c.fillText(hello, 70, 250);
-    c.fillStyle = "#d9f2e2";
+    c.fillStyle = "#f3ecdc";
     c.font = `400 62px ${FONT}`;
     const lines = [""];
     (message || "Your letters crossed the whole board to get here. Now tell me what you want to learn.")

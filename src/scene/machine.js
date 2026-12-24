@@ -32,20 +32,20 @@ export function startMachine(canvas, { still }) {
   renderer.shadowMap.autoUpdate = false;
 
   const scene = new THREE.Scene();
-  const night = new THREE.Color(0x03140e);
+  const night = new THREE.Color(0x050c22);
   scene.background = night;
   scene.fog = new THREE.Fog(night, 26, 92);
   const maker = new THREE.PMREMGenerator(renderer);
   scene.environment = maker.fromScene(new RoomEnvironment(), 0.03).texture;
   scene.environmentIntensity = 0.3;
 
-  const key = new THREE.DirectionalLight(0xffdcae, 2.1);
+  const key = new THREE.DirectionalLight(0xffe3bd, 2.3);
   key.castShadow = true;
   key.shadow.mapSize.set(1536, 1536);
   Object.assign(key.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 90 });
   key.shadow.bias = -0.0006;
   key.shadow.normalBias = 0.05;
-  const rim = new THREE.DirectionalLight(0x9fe0ff, 0.35);
+  const rim = new THREE.DirectionalLight(0xa9c0ff, 0.5);
   scene.add(key, key.target, rim, rim.target);
 
   const board = makeBoard(scene);
@@ -64,7 +64,7 @@ export function startMachine(canvas, { still }) {
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
-  let ratio = Math.min(window.devicePixelRatio, 1.5);
+  let ratio = Math.min(window.devicePixelRatio, 1.25);
   let width = 0;
   let height = 0;
   let tall = false;
@@ -105,21 +105,24 @@ export function startMachine(canvas, { still }) {
 
   const a = { eye: new THREE.Vector3(), look: new THREE.Vector3() };
   const b = { eye: new THREE.Vector3(), look: new THREE.Vector3() };
-  const goal = { place: 0, inside: 0, role: 0 };
+  // One number describes the whole journey, so smoothing it can never make the camera jump:
+  // 2i to 2i + 1 is time spent at stop i, and 2i + 1 to 2i + 2 is the trip to the next stop.
+  const goal = { journey: 0, role: 0 };
   const now = { ...goal };
   const look = new THREE.Vector3();
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
 
   const aim = () => {
-    const i = Math.min(ORDER.length - 1, Math.floor(now.place));
-    const mix = ease(now.place - i);
-    shot(i, mix > 0 ? 1 : now.inside, now.role, a);
+    const i = Math.min(ORDER.length - 1, Math.floor(now.journey / 2));
+    const part = now.journey - i * 2;
+    const mix = ease(clamp(part - 1));
+    shot(i, ease(clamp(part)), now.role, a);
     let side = a.side;
-    if (mix > 0) {
-      shot(i + 1, 0, i + 1 === 3 ? 0 : now.role, b);
+    if (mix > 0 && i < ORDER.length - 1) {
+      shot(i + 1, 0, now.role, b);
       a.eye.lerp(b.eye, mix);
       a.look.lerp(b.look, mix);
-      a.eye.y += Math.sin(mix * Math.PI) * 5;
+      a.eye.y += Math.sin(mix * Math.PI) ** 2 * 4;
       side += (b.side - side) * mix;
     }
     look.copy(a.look);
@@ -144,8 +147,7 @@ export function startMachine(canvas, { still }) {
     board.setTime(still ? 2.2 : time);
     moving.forEach((part) => part.tick(dt, time, still));
     const k = still ? 1 : 1 - Math.exp(-dt * 5);
-    now.place += (goal.place - now.place) * k;
-    now.inside += (goal.inside - now.inside) * k;
+    now.journey += (goal.journey - now.journey) * k;
     now.role += (goal.role - now.role) * k;
     pointer.sx += (pointer.x - pointer.sx) * k * 0.6;
     pointer.sy += (pointer.y - pointer.sy) * k * 0.6;
@@ -170,12 +172,14 @@ export function startMachine(canvas, { still }) {
     const gap = (stamp - last) / 1000;
     last = stamp;
     step(Math.min(gap, 0.05));
-    // Every 40 frames, lower the resolution or drop the glow if the computer can't keep up.
+    // Measure the speed all the time, but only change the quality while the page is resting,
+    // because changing it during a scroll makes the picture stutter.
     if (gap < 0.5) { spent += gap; frames += 1; }
-    if (frames === 40) {
-      const slow = spent / frames > 1 / 48;
+    const resting = Math.abs(goal.journey - now.journey) + Math.abs(goal.role - now.role) < 0.01;
+    if (frames >= 24 && resting) {
+      const slow = spent / frames > 1 / 50;
       spent = frames = 0;
-      if (slow && ratio > 0.85) { ratio = Math.max(0.8, ratio * 0.8); resize(); }
+      if (slow && ratio > 0.85) { ratio = Math.max(0.8, ratio * 0.82); resize(); }
       else if (slow) bloom.enabled = false;
     }
   };
@@ -210,8 +214,8 @@ export function startMachine(canvas, { still }) {
   play();
 
   return {
-    setScroll(place, inside, role) {
-      Object.assign(goal, { place: clamp(place / 6) * 6, inside, role });
+    setScroll(journey, role) {
+      Object.assign(goal, { journey, role });
       memory.setActive(Math.round(role));
       draw();
     },

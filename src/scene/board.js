@@ -106,7 +106,7 @@ export function makeBoard(scene) {
     return cells;
   };
 
-  const mask = new THREE.MeshStandardMaterial({ color: 0x04402a, roughness: 0.5 });
+  const mask = new THREE.MeshStandardMaterial({ color: 0x0a2468, roughness: 0.5 });
   const base = new THREE.Mesh(
     new THREE.BoxGeometry(BOARD.x1 - BOARD.x0, 1, BOARD.z1 - BOARD.z0),
     mask
@@ -120,7 +120,7 @@ export function makeBoard(scene) {
   Object.entries(PLACES).forEach(([id, [x, z]]) => take(area(x, z, ...sizes[id])));
   take(walk(BUS, 5));
 
-  const gold = new THREE.MeshStandardMaterial({ color: 0xe0a94a, metalness: 1, roughness: 0.27 });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xe3b04b, metalness: 1, roughness: 0.27 });
   const lines = Array.from({ length: 8 }, (_, i) => shift(BUS, (i - 3.5) * 0.52));
   const bus = new THREE.Mesh(ribbons(lines, 0.24, 0.02), gold);
   bus.receiveShadow = true;
@@ -170,7 +170,7 @@ export function makeBoard(scene) {
   }
   const copper = new THREE.Mesh(
     ribbons(traces, 0.13, 0.012),
-    new THREE.MeshStandardMaterial({ color: 0x1f8a5a, roughness: 0.38, metalness: 0.3 })
+    new THREE.MeshStandardMaterial({ color: 0x4a72d4, roughness: 0.38, metalness: 0.3 })
   );
   copper.receiveShadow = true;
   scene.add(copper);
