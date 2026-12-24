@@ -9,15 +9,15 @@ import { ORDER, PLACES } from "./layout";
 import { chipX, makeBits, makeDisk, makeFans, makeKeys, makeMemory, makeProcessor, makeScreen } from "./parts";
 
 // For each stop: where the camera sits and looks, relative to the part, on arrival and on leaving.
-// `width` is how much of the scene must fit across the free part of the window.
+// `width` and `height` are how much of the scene must fit in the free part of the window.
 const SHOTS = {
   top: { from: [-6, 12, 14], to: [-2, 14, 11], look: [0, 1, 0], width: 17 },
   teaching: { from: [-9, 13, 16], to: [7, 17, 12], look: [0, 1, 0], width: 18 },
   try: { right: true, from: [-8, 9, 17], to: [6, 13, 16], look: [0, 1, 1], width: 21 },
-  experience: { from: [-4, 7.5, 17], to: [4, 7, 17], look: [0, 5.6, 0], width: 12 },
+  experience: { from: [-4, 7.5, 17], to: [4, 7, 17], look: [0, 5.6, 0], width: 12, height: 12 },
   education: { right: true, from: [-9, 11, 17], to: [9, 17, 13], look: [-0.5, 1, 0], width: 22 },
   projects: { from: [9, 12, 17], to: [-7, 18, 12], look: [0, 1.6, 0], width: 26 },
-  contact: { right: true, from: [-10, 9, 24], to: [-3, 9.5, 25], look: [0, 8, 0], width: 24 },
+  contact: { right: true, from: [-10, 9, 24], to: [-3, 9.5, 25], look: [0, 8, 0], width: 24, height: 17 },
 };
 
 const ease = (t) => t * t * (3 - 2 * t);
@@ -90,7 +90,8 @@ export function startMachine(canvas, { still }) {
     const span = id === "top" ? Math.max(s.width, keys.width() + 3) : s.width;
     const free = tall ? 0.94 : 0.56;
     const across = 2 * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect * free;
-    const distance = span / across;
+    const down = 2 * Math.tan((camera.fov * Math.PI) / 360) * (tall ? 0.42 : 0.86);
+    const distance = Math.max(span / across, (s.height ?? 0) / down);
     const slide = id === "experience" ? chipX(role) : 0;
     out.look.set(px + s.look[0] + slide, s.look[1], pz + s.look[2]);
     out.eye.set(
@@ -187,6 +188,20 @@ export function startMachine(canvas, { still }) {
     pointer.x = e.clientX / width - 0.5;
     pointer.y = 0.5 - e.clientY / height;
   };
+
+  // Prepare every material and picture now, so no stop stutters when it first appears.
+  scene.traverse((o) => {
+    if (o.isMesh) {
+      o.userData.cull = o.frustumCulled;
+      o.frustumCulled = false;
+      [o.material].flat().forEach((m) => m.map && renderer.initTexture(m.map));
+    }
+  });
+  resize();
+  renderer.shadowMap.needsUpdate = true;
+  aim();
+  composer.render();
+  scene.traverse((o) => { if (o.isMesh) o.frustumCulled = o.userData.cull; });
 
   const watcher = new ResizeObserver(resize);
   watcher.observe(canvas);
