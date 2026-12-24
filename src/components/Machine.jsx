@@ -15,6 +15,11 @@ function shadeSides(shade, sections, journey) {
   const left = Math.max(here ? 0 : going, next ? 0 : coming, !here && !next ? 1 : 0);
   shade.style.setProperty("--left", left.toFixed(3));
   shade.style.setProperty("--right", right.toFixed(3));
+  // On wide screens the text you are leaving fades with its backing. Phones keep a solid one.
+  sections.forEach((s, n) => {
+    const fade = n === i && trip > 0 && window.innerWidth >= 900 ? going.toFixed(3) : "";
+    if (s.firstElementChild.style.opacity !== fade) s.firstElementChild.style.opacity = fade;
+  });
 }
 
 // Reads the page position as: the stop, the distance along the journey, and the job in the middle.
