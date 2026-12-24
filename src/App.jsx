@@ -13,7 +13,6 @@ const STOPS = [
   ["projects", "Projects"],
   ["contact", "Contact"],
 ];
-const RIGHT = ["try", "education", "contact"];
 
 export default function App() {
   const [typed, setTyped] = useState("");
@@ -41,7 +40,6 @@ export default function App() {
   return (
     <>
       <Machine name={name} greeting={greeting} codes={codes} bits={bits} message={message} onStop={setStop} />
-      <div className={`shade ${RIGHT.includes(stop) ? "at-right" : "at-left"}`} aria-hidden="true" />
       <nav aria-label="Main">
         <a className="name" href="#top">Aftab Sadiq</a>
         <div>

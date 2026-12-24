@@ -2,6 +2,21 @@ import { useEffect, useRef, useState } from "react";
 
 const clamp = (t) => Math.min(1, Math.max(0, t));
 
+// The dark backing sits behind the text. On a trip, the old side clears as the new one darkens.
+function shadeSides(shade, sections, journey) {
+  const i = Math.min(sections.length - 1, Math.floor(journey / 2));
+  const trip = clamp(journey - i * 2 - 1);
+  const isRight = (s) => s?.classList.contains("right");
+  const here = isRight(sections[i]);
+  const next = isRight(sections[i + 1] ?? sections[i]);
+  const coming = clamp((trip - 0.32) / 0.2);
+  const going = 1 - clamp((trip - 0.12) / 0.28);
+  const right = Math.max(here ? going : 0, next ? coming : 0, here && next ? 1 : 0);
+  const left = Math.max(here ? 0 : going, next ? 0 : coming, !here && !next ? 1 : 0);
+  shade.style.setProperty("--left", left.toFixed(3));
+  shade.style.setProperty("--right", right.toFixed(3));
+}
+
 // Reads the page position as: the stop, the distance along the journey, and the job in the middle.
 function readScroll(sections, jobs) {
   const height = window.innerHeight;
@@ -10,8 +25,8 @@ function readScroll(sections, jobs) {
   let i = boxes.findIndex((b) => b.bottom > middle);
   if (i < 0) i = boxes.length - 1;
   const box = boxes[i];
-  // Each trip between two stops takes a little over one screen of scrolling.
-  const travel = height * 0.6;
+  // Each trip between two stops takes one and a half screens of scrolling.
+  const travel = height * 0.75;
   const last = boxes.length - 1;
   const start = i > 0 ? box.top + travel : box.top + middle;
   const end = i < last ? box.bottom - travel : box.bottom - middle;
@@ -31,6 +46,7 @@ function readScroll(sections, jobs) {
 
 export default function Machine({ name, greeting, codes, bits, message, onStop }) {
   const canvas = useRef();
+  const shade = useRef();
   const [machine, setMachine] = useState(null);
 
   useEffect(() => {
@@ -58,6 +74,7 @@ export default function Machine({ name, greeting, codes, bits, message, onStop }
     const read = () => {
       const { stop, journey, role } = readScroll(sections, jobs);
       machine?.setScroll(journey, role);
+      shadeSides(shade.current, sections, journey);
       const active = Math.round(role);
       if (active !== current) {
         current = active;
@@ -82,5 +99,10 @@ export default function Machine({ name, greeting, codes, bits, message, onStop }
   useEffect(() => machine?.setMessage(message), [machine, message]);
   useEffect(() => machine?.setBits(bits), [machine, bits]);
 
-  return <canvas ref={canvas} className={machine ? "machine ready" : "machine"} aria-hidden="true" />;
+  return (
+    <>
+      <canvas ref={canvas} className={machine ? "machine ready" : "machine"} aria-hidden="true" />
+      <div ref={shade} className="shade" aria-hidden="true" />
+    </>
+  );
 }

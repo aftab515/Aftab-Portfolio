@@ -146,7 +146,7 @@ export function startMachine(canvas, { still }) {
     time += dt;
     board.setTime(still ? 2.2 : time);
     moving.forEach((part) => part.tick(dt, time, still));
-    const k = still ? 1 : 1 - Math.exp(-dt * 5);
+    const k = still ? 1 : 1 - Math.exp(-dt * 4.5);
     now.journey += (goal.journey - now.journey) * k;
     now.role += (goal.role - now.role) * k;
     pointer.sx += (pointer.x - pointer.sx) * k * 0.6;

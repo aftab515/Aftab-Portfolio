@@ -32,10 +32,9 @@ button { cursor: pointer; }
 .machine { position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s; }
 .machine.ready { opacity: 1; }
 .shade { position: fixed; inset: 0; pointer-events: none; }
-.shade::before, .shade::after { content: ""; position: absolute; inset: 0; transition: opacity 0.7s; }
-.shade::before { background: linear-gradient(90deg, #050c22f2 0 30%, #050c22bf 44%, #050c2200 62%); }
-.shade::after { background: linear-gradient(270deg, #050c22f2 0 30%, #050c22bf 44%, #050c2200 62%); }
-.shade.at-right::before, .shade.at-left::after { opacity: 0; }
+.shade::before, .shade::after { content: ""; position: absolute; inset: 0; }
+.shade::before { opacity: var(--left, 1); background: linear-gradient(90deg, #050c22f2 0 30%, #050c22bf 44%, #050c2200 62%); }
+.shade::after { opacity: var(--right, 0); background: linear-gradient(270deg, #050c22f2 0 30%, #050c22bf 44%, #050c2200 62%); }
 
 nav {
   position: fixed; z-index: 3; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
@@ -114,6 +113,7 @@ table { border-collapse: collapse; font-family: var(--code); }
 th, td { padding: 0.2rem 0.65rem; text-align: center; }
 tr.on td { background: var(--gold); color: var(--ink); font-weight: 700; }
 
+#experience { padding-top: 55vh; }
 .roles { margin-top: 18vh; }
 .roles li { min-height: 46vh; opacity: 0.55; transition: opacity 0.4s; }
 .roles li.on { opacity: 1; }
@@ -164,8 +164,11 @@ footer {
   .hero { min-height: 100svh; padding-top: 47svh; }
   .column { width: auto; max-width: 40rem; margin-inline: auto; }
   [data-stop]:not(.hero) .column { margin-inline: -1rem; max-width: none; padding: 1.75rem 1rem; background: #050c22eb; }
+  #experience { padding-top: 0; }
   #experience .column { background: none; padding-block: 0; }
-  #experience .roles { margin-top: 2rem; }
+  #experience .column > h2 { margin: 0; padding: 1.5rem 1.25rem 0.9rem; border-radius: 0.9rem 0.9rem 0 0; background: var(--panel); }
+  #experience .column > .lead { padding: 0 1.25rem 1.5rem; border-radius: 0 0 0.9rem 0.9rem; background: var(--panel); }
+  #experience .roles { margin-top: 40vh; }
   #experience .roles li { min-height: 0; margin-bottom: 40vh; padding: 1.25rem; border-radius: 0.9rem; background: var(--panel); opacity: 1; }
   #experience .roles li:last-child { margin-bottom: 0; }
   h1 { font-size: clamp(2.2rem, 10vw, 3.6rem); }
