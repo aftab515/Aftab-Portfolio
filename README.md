@@ -43,4 +43,4 @@ npm run dev
 The 3D view is built with three.js. It lowers its resolution on slower computers and stays still
 for visitors who ask for reduced motion. Without WebGL, all of the text still works.
 
-The contact form sends through EmailJS. Its public IDs are in `src/components/Contact.jsx`.
+The contact form sends through [FormSubmit](https://formsubmit.co), which emails each message to the address in `src/content.js`. A new address has to be confirmed once, from the email FormSubmit sends after the first message.
