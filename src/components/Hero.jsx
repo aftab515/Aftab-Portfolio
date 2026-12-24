@@ -1,52 +1,153 @@
-import { motion } from "framer-motion";
+import { Component, Suspense, lazy, useEffect, useMemo, useState } from "react";
+import { links } from "../content";
+import { pseudocode, recordBubbleSort, shuffledItems } from "../lib/bubbleSort";
+import FlatBars from "./FlatBars";
 
-import { styles } from "../styles";
-import { ComputersCanvas } from "./canvas";
+const SortScene = lazy(() => import("./SortScene"));
 
-const Hero = () => {
+const FIRST_LIST = [62, 27, 88, 45, 13, 71, 36].map((value, id) => ({ id, value }));
+const prefersStill = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function hasWebGL() {
+  try {
+    return Boolean(document.createElement("canvas").getContext("webgl2"));
+  } catch {
+    return false;
+  }
+}
+
+class SceneBoundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+function describe(step) {
+  const { kind, row, list, at, pass, swaps } = step;
+  if (kind === "start") return "Seven numbers, out of order. Press play or take one step.";
+  if (kind === "compare")
+    return row.swap
+      ? `${row.a} is greater than ${row.b}, so they need to swap.`
+      : `${row.a} is not greater than ${row.b}, so they stay.`;
+  if (kind === "swap") return `Swapped. ${list[at + 1].value} moves one place right.`;
+  if (kind === "pass") return `Pass ${pass} is finished. The end of the list is in place.`;
+  return `Sorted in ${pass} passes and ${swaps} swaps.`;
+}
+
+export default function Hero() {
+  const [still] = useState(prefersStill);
+  const [webgl] = useState(hasWebGL);
+  const [items, setItems] = useState(FIRST_LIST);
+  const [position, setPosition] = useState(0);
+  const [playing, setPlaying] = useState(!still);
+
+  const steps = useMemo(() => recordBubbleSort(items), [items]);
+  const step = steps[position];
+  const done = position === steps.length - 1;
+  const rows = steps.slice(0, position + 1).filter((s) => s.row).map((s) => s.row);
+  const recent = rows.slice(-5);
+
+  useEffect(() => {
+    if (!playing || done) return undefined;
+    const timer = setTimeout(() => setPosition((p) => p + 1), step.kind === "pass" ? 1300 : 950);
+    return () => clearTimeout(timer);
+  }, [playing, done, position, step.kind]);
+
+  const shuffle = () => {
+    setItems(shuffledItems(FIRST_LIST.length));
+    setPosition(0);
+    setPlaying(!still);
+  };
+  const toggle = () => {
+    if (done) setPosition(0);
+    setPlaying(done || !playing);
+  };
+  const move = (by) => {
+    setPlaying(false);
+    setPosition((p) => Math.min(Math.max(p + by, 0), steps.length - 1));
+  };
+
+  const flat = <FlatBars step={step} />;
+
   return (
-    <section className={`relative w-full h-screen mx-auto`}>
-      <div
-        className={`absolute inset-0 top-[120px]  max-w-7xl mx-auto ${styles.paddingX} flex flex-row items-start gap-5`}
-      >
-        <div className='flex flex-col justify-center items-center mt-5'>
-          <div className='w-5 h-5 rounded-full bg-[#c15eff]' />
-          <div className='w-1 sm:h-80 h-40 violet-gradient' />
-        </div>
-
-        <div>
-          <h1 className={`${styles.heroHeadText} text-black`}>
-            Hi, I'm <span className='text-[#c15eff]'>Aftab</span>
-          </h1>
-          <p className={`${styles.heroSubText} mt-2 text-black-100`}>
-          I develop visually stunning &<br className='sm:block hidden' />
-          user-friendly, interfaces<br className='sm:block hidden' />
-          and Web applications
+    <header className="hero" id="top">
+      <div className="hero-top wrap">
+        <div className="hero-copy">
+          <h1>I teach students to build, not just pass.</h1>
+          <p>
+            I’m Aftab Sadiq, a Computer Science teacher at The City School in Faisalabad. I also
+            tutor O Level, IGCSE and university students online, in English and Urdu.
           </p>
+          <div className="actions">
+            <a className="button primary" href={links.preply}>Book a lesson on Preply</a>
+            <a className="button" href={links.whatsapp}>Message me on WhatsApp</a>
+          </div>
+        </div>
+        <div className="stage" role="img" aria-label={`Bar chart of the list ${step.list.map((i) => i.value).join(", ")}`}>
+          {webgl ? (
+            <SceneBoundary fallback={flat}>
+              <Suspense fallback={flat}>
+                <SortScene step={step} still={still} />
+              </Suspense>
+            </SceneBoundary>
+          ) : (
+            flat
+          )}
         </div>
       </div>
 
-      <ComputersCanvas />
-
-      <div className='absolute xs:bottom-10 bottom-32 w-full flex justify-center items-center'>
-        <a href='#about'>
-          <div className='w-[35px] h-[64px] rounded-3xl border-4 border-secondary flex justify-center items-start p-2'>
-            <motion.div
-              animate={{
-                y: [0, 24, 0],
-              }}
-              transition={{
-                duration: 1.5,
-                repeat: Infinity,
-                repeatType: "loop",
-              }}
-              className='w-3 h-3 rounded-full bg-secondary mb-1'
-            />
+      <section className="lesson wrap" aria-label="Bubble sort, step by step">
+        <div className="lesson-bar">
+          <p aria-live={playing ? "off" : "polite"}>{describe(step)}</p>
+          <div className="controls">
+            <button type="button" onClick={() => move(-1)} disabled={position === 0}>Back</button>
+            <button type="button" className="play" onClick={toggle}>
+              {done ? "Replay" : playing ? "Pause" : "Play"}
+            </button>
+            <button type="button" onClick={() => move(1)} disabled={done}>Step</button>
+            <button type="button" onClick={shuffle}>New numbers</button>
           </div>
-        </a>
-      </div>
-    </section>
+        </div>
+        <div className="lesson-body">
+          <div>
+            <h2>Bubble sort in pseudocode</h2>
+            <pre>
+              {pseudocode.map((line, index) => (
+                <code key={line} className={step.lines.includes(index) ? "on" : undefined}>
+                  {line}
+                </code>
+              ))}
+            </pre>
+          </div>
+          <div>
+            <h2>Trace table</h2>
+            <table>
+              <thead>
+                <tr><th>Pass</th><th>i</th><th>List[i]</th><th>List[i+1]</th><th>Swap?</th></tr>
+              </thead>
+              <tbody>
+                {Array.from({ length: 5 }, (_, slot) => {
+                  const row = recent[slot];
+                  const key = row ? `${row.pass}-${row.i}` : `empty-${slot}`;
+                  return row ? (
+                    <tr key={key} className={slot === recent.length - 1 ? "on" : undefined}>
+                      <td>{row.pass}</td><td>{row.i}</td><td>{row.a}</td><td>{row.b}</td>
+                      <td>{row.swap ? "TRUE" : "FALSE"}</td>
+                    </tr>
+                  ) : (
+                    <tr key={key} aria-hidden="true"><td>&nbsp;</td><td /><td /><td /><td /></tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </header>
   );
-};
-
-export default Hero;
+}
