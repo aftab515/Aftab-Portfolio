@@ -106,7 +106,7 @@ export function makeBoard(scene) {
     return cells;
   };
 
-  const mask = new THREE.MeshPhysicalMaterial({ color: 0x04402a, roughness: 0.6, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.4 });
+  const mask = new THREE.MeshStandardMaterial({ color: 0x04402a, roughness: 0.5 });
   const base = new THREE.Mesh(
     new THREE.BoxGeometry(BOARD.x1 - BOARD.x0, 1, BOARD.z1 - BOARD.z0),
     mask
@@ -170,7 +170,7 @@ export function makeBoard(scene) {
   }
   const copper = new THREE.Mesh(
     ribbons(traces, 0.13, 0.012),
-    new THREE.MeshPhysicalMaterial({ color: 0x1f8a5a, roughness: 0.4, metalness: 0.3, clearcoat: 0.4, clearcoatRoughness: 0.35 })
+    new THREE.MeshStandardMaterial({ color: 0x1f8a5a, roughness: 0.38, metalness: 0.3 })
   );
   copper.receiveShadow = true;
   scene.add(copper);
@@ -244,7 +244,7 @@ export function makeBoard(scene) {
   place(new THREE.CylinderGeometry(0.78, 0.82, 0.08, 28), steel, cans.map(([x, z, h]) => ({ at: [x, h + 0.03, z] })), false);
 
   return {
-    gold, steel, plastic, mask,
+    gold, steel, plastic,
     setCodes(codes) {
       codes.forEach((c, i) => (pulse.uniforms.codes.value[i] = c));
       pulse.uniforms.count.value = codes.length;

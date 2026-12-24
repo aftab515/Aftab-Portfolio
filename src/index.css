@@ -20,7 +20,7 @@ body { margin: 0; color: var(--print); font: 1.0625rem/1.6 var(--text); overflow
 h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 h1, h2, h3 { font-family: var(--title); line-height: 1.08; text-wrap: balance; }
-h1 { font-size: clamp(2.6rem, 5.4vw, 5rem); font-weight: 680; letter-spacing: -0.02em; line-height: 1; }
+h1 { font-size: clamp(2.4rem, min(5.4vw, 10.5vh), 5rem); font-weight: 680; letter-spacing: -0.02em; line-height: 1; }
 h2 { font-size: clamp(2rem, 3.5vw, 3.2rem); font-weight: 640; letter-spacing: -0.015em; margin-bottom: 1.5rem; }
 h3 { font-size: 1.35rem; font-weight: 600; }
 a { color: var(--gold); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
@@ -50,7 +50,7 @@ nav [aria-current] { color: var(--gold); box-shadow: inset 0 -2px var(--gold); }
 main { position: relative; }
 [data-stop] { min-height: 190vh; padding: 30vh clamp(1rem, 5vw, 5rem) 45vh; display: flex; pointer-events: none; }
 [data-stop].right { justify-content: flex-end; }
-.hero { min-height: 135vh; padding-top: 0; padding-bottom: 35vh; align-items: center; }
+.hero { min-height: 135vh; padding-top: 4.5rem; padding-bottom: 35vh; align-items: center; }
 .column { width: min(36rem, 42vw); pointer-events: auto; }
 .column > p + p, .column > p + .actions { margin-top: 1rem; }
 .lead { font-size: 1.2rem; line-height: 1.5; }
@@ -146,6 +146,10 @@ footer {
   padding: 1.5rem clamp(1rem, 5vw, 5rem); background: var(--board);
 }
 
+@media (max-height: 680px) and (min-width: 900px) {
+  .hero .lead { margin-top: 1rem; font-size: 1.08rem; }
+  .start { margin-top: 1.25rem; }
+}
 @media (max-width: 899px) {
   /* The part stays in the top half and the text scrolls up beneath it. */
   .shade::before { background: linear-gradient(#03140e00 34%, #03140ee6 52%, #03140e); opacity: 1 !important; }

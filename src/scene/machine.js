@@ -28,7 +28,8 @@ export function startMachine(canvas, { still }) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
 
   const scene = new THREE.Scene();
   const night = new THREE.Color(0x03140e);
@@ -40,7 +41,7 @@ export function startMachine(canvas, { still }) {
 
   const key = new THREE.DirectionalLight(0xffdcae, 2.1);
   key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.mapSize.set(1536, 1536);
   Object.assign(key.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 90 });
   key.shadow.bias = -0.0006;
   key.shadow.normalBias = 0.05;
@@ -63,7 +64,7 @@ export function startMachine(canvas, { still }) {
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
-  let ratio = Math.min(window.devicePixelRatio, 1.75);
+  let ratio = Math.min(window.devicePixelRatio, 1.5);
   let width = 0;
   let height = 0;
   let tall = false;
@@ -76,6 +77,8 @@ export function startMachine(canvas, { still }) {
     renderer.setSize(width, height, false);
     composer.setPixelRatio(ratio);
     composer.setSize(width, height);
+    // The glow is soft, so half the resolution looks the same and costs a quarter.
+    bloom.setSize((width * ratio) / 2, (height * ratio) / 2);
     draw();
   };
 
@@ -134,6 +137,7 @@ export function startMachine(canvas, { still }) {
   };
 
   let time = 0;
+  let count = 0;
   const step = (dt) => {
     time += dt;
     board.setTime(still ? 2.2 : time);
@@ -145,6 +149,8 @@ export function startMachine(canvas, { still }) {
     pointer.sx += (pointer.x - pointer.sx) * k * 0.6;
     pointer.sy += (pointer.y - pointer.sy) * k * 0.6;
     aim();
+    // Shadows move slowly, so they are redrawn on every second frame.
+    renderer.shadowMap.needsUpdate = still || count++ % 2 === 0;
     composer.render();
   };
 
@@ -156,18 +162,20 @@ export function startMachine(canvas, { still }) {
 
   let frame = 0;
   let last = 0;
-  let slow = 0;
+  let spent = 0;
+  let frames = 0;
   const loop = (stamp) => {
     frame = requestAnimationFrame(loop);
     const gap = (stamp - last) / 1000;
     last = stamp;
     step(Math.min(gap, 0.05));
-    // Lower the resolution, then drop the glow, on computers that can't keep up.
-    slow = gap > 0.03 && gap < 0.5 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow > 40) {
-      slow = 0;
-      if (ratio > 0.8) { ratio = Math.max(0.75, ratio * 0.75); resize(); }
-      else bloom.enabled = false;
+    // Every 40 frames, lower the resolution or drop the glow if the computer can't keep up.
+    if (gap < 0.5) { spent += gap; frames += 1; }
+    if (frames === 40) {
+      const slow = spent / frames > 1 / 48;
+      spent = frames = 0;
+      if (slow && ratio > 0.85) { ratio = Math.max(0.8, ratio * 0.8); resize(); }
+      else if (slow) bloom.enabled = false;
     }
   };
   const play = () => {
