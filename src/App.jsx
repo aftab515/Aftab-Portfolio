@@ -1,4 +1,4 @@
-import { certificates, education, links, projects, skills, subjects, training } from "./content";
+import { certificates, education, lessons, links, projects, skills, subjects, training } from "./content";
 import Hero from "./components/Hero";
 import Lab from "./components/Lab";
 import Career from "./components/Career";
@@ -31,6 +31,7 @@ export default function App() {
                 </article>
               ))}
             </div>
+            <p className="skills"><strong>Lessons</strong> {lessons}</p>
             <p className="skills"><strong>Skills</strong> {skills}</p>
             <figure>
               <p className="score">5.0</p>

@@ -80,8 +80,8 @@ export default function Hero() {
         <div className="hero-copy">
           <h1>I teach students to build, not just pass.</h1>
           <p>
-            I’m Aftab Sadiq, a Computer Science teacher at The City School in Faisalabad. I also
-            tutor O Level, IGCSE and university students online, in English and Urdu.
+            I’m Aftab Sadiq, a Computer Science teacher at The City School in Faisalabad.
+            Through LearnCSwithAftab I tutor students from Grade 9 to university, in English and Urdu.
           </p>
           <div className="actions">
             <a className="button primary" href={links.preply}>Book a lesson on Preply</a>

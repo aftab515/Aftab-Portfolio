@@ -31,6 +31,9 @@ export const subjects = [
 export const skills =
   "Computer Science education, IGCSE, mathematics, Python, JavaScript, C, C++, React, Node.js, HTML, CSS, data structures and algorithms, computer architecture, student counselling, online tutoring, team leadership";
 
+export const lessons =
+  "In person, or online over Zoom, Google Meet or Microsoft Teams. I have taught learners in the UK, the UAE, Saudi Arabia and North America.";
+
 export const training =
   "In 2026 I completed PGCC Summer Training, where I was given the title “The Thoughtful Scholar”, and an ICT training at The City School on teaching strong foundations and using AI in class.";
 
