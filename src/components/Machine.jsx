@@ -13,8 +13,8 @@ function shadeSides(shade, sections, journey) {
   const going = 1 - clamp((trip - 0.12) / 0.28);
   const right = Math.max(here ? going : 0, next ? coming : 0, here && next ? 1 : 0);
   const left = Math.max(here ? 0 : going, next ? 0 : coming, !here && !next ? 1 : 0);
-  shade.style.setProperty("--left", left.toFixed(3));
-  shade.style.setProperty("--right", right.toFixed(3));
+  const look = `--left:${left.toFixed(3)};--right:${right.toFixed(3)}`;
+  if (shade.dataset.look !== look) shade.style.cssText = shade.dataset.look = look;
   // On wide screens the text you are leaving fades with its backing. Phones keep a solid one.
   sections.forEach((s, n) => {
     const fade = n === i && trip > 0 && window.innerWidth >= 900 ? going.toFixed(3) : "";

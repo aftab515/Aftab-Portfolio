@@ -4,6 +4,7 @@ import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { roles } from "../content";
 import { makeBoard } from "./board";
 import { ORDER, PLACES } from "./layout";
 import { chipX, makeBits, makeDisk, makeFans, makeKeys, makeMemory, makeProcessor, makeScreen } from "./parts";
@@ -172,15 +173,13 @@ export function startMachine(canvas, { still }) {
     const gap = (stamp - last) / 1000;
     last = stamp;
     step(Math.min(gap, 0.05));
-    // Measure the speed all the time, but only change the quality while the page is resting,
-    // because changing it during a scroll makes the picture stutter.
-    if (gap < 0.5) { spent += gap; frames += 1; }
-    const resting = Math.abs(goal.journey - now.journey) + Math.abs(goal.role - now.role) < 0.01;
-    if (frames >= 24 && resting) {
-      const slow = spent / frames > 1 / 50;
+    // If the computer still can't keep up for two seconds, drop the glow.
+    if (gap > 0.5 || !bloom.enabled) return;
+    spent += gap;
+    frames += 1;
+    if (spent > 2) {
+      if (frames / spent < 34) bloom.enabled = false;
       spent = frames = 0;
-      if (slow && ratio > 0.85) { ratio = Math.max(0.8, ratio * 0.82); resize(); }
-      else if (slow) bloom.enabled = false;
     }
   };
   const play = () => {
@@ -193,21 +192,39 @@ export function startMachine(canvas, { still }) {
     pointer.y = 0.5 - e.clientY / height;
   };
 
-  // Prepare every material and picture now, so no stop stutters when it first appears.
-  scene.traverse((o) => {
-    if (o.isMesh) {
-      o.userData.cull = o.frustumCulled;
-      o.frustumCulled = false;
-      [o.material].flat().forEach((m) => m.map && renderer.initTexture(m.map));
-    }
-  });
+  // Visit every stop once before the picture is shown. This prepares all materials, so nothing
+  // stutters on first sight, and it times the graphics chip, so the resolution is settled here
+  // and never changes during a scroll.
+  scene.traverse((o) => [o.material].flat().forEach((m) => m?.map && renderer.initTexture(m.map)));
   resize();
-  renderer.shadowMap.needsUpdate = true;
-  aim();
-  composer.render();
-  scene.traverse((o) => { if (o.isMesh) o.frustumCulled = o.userData.cull; });
+  const gl = renderer.getContext();
+  const pixel = new Uint8Array(4);
+  const visit = (journey) => {
+    now.journey = journey;
+    now.role = journey === 7 ? roles.length - 1 : 0;
+    aim();
+    renderer.shadowMap.needsUpdate = true;
+    composer.render();
+    // Reading a pixel back makes the browser wait until the drawing is really finished.
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+  };
+  for (let j = 0; j < ORDER.length * 2; j++) visit(j);
+  if (!still) {
+    for (let round = 0; round < 3 && ratio > 0.8; round++) {
+      const began = performance.now();
+      [0, 4, 6, 7].forEach(visit);
+      const each = (performance.now() - began) / 4;
+      if (each < 11) break;
+      ratio = Math.max(0.8, ratio * Math.max(0.7, Math.sqrt(11 / each)));
+      resize();
+    }
+  }
+  Object.assign(now, goal);
 
-  const watcher = new ResizeObserver(resize);
+  // The observer reports once straight away, so skip that and any report with no real change.
+  const watcher = new ResizeObserver(() => {
+    if (canvas.clientWidth !== width || canvas.clientHeight !== height) resize();
+  });
   watcher.observe(canvas);
   document.addEventListener("visibilitychange", play);
   window.addEventListener("pointermove", move, { passive: true });

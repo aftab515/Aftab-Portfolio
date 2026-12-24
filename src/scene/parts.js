@@ -194,7 +194,7 @@ export function makeMemory(scene, { gold, plastic }) {
   const group = stand(scene, "experience");
   const long = roles.length * 3.75 + 2;
   group.add(solid(new RoundedBoxGeometry(long + 3, 1.5, 1.9, 2, 0.15), plastic, 0, 0.75, 0));
-  group.add(solid(new THREE.BoxGeometry(long, 9, 0.3), new THREE.MeshPhysicalMaterial({ color: 0x7a1428, roughness: 0.35, clearcoat: 0.7 }), 0, 5.6, 0));
+  group.add(solid(new THREE.BoxGeometry(long, 9, 0.3), new THREE.MeshStandardMaterial({ color: 0x7a1428, roughness: 0.4 }), 0, 5.6, 0));
   const pins = new THREE.InstancedMesh(new THREE.BoxGeometry(0.26, 0.9, 0.36), gold, 80);
   const o = new THREE.Object3D();
   for (let i = 0; i < 80; i++) {
