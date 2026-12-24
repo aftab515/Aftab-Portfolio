@@ -58,14 +58,18 @@ export default function Machine({ name, greeting, codes, bits, message, onStop }
     let live;
     let gone = false;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    Promise.all([
-      import("../scene/machine"),
-      document.fonts.load("600 40px 'Saira Variable'"),
-    ])
-      .then(([{ startMachine }]) => {
+    // Let the text appear first, then load and build the 3D view behind it.
+    const painted = new Promise((done) => requestAnimationFrame(() => setTimeout(done, 60)));
+    painted
+      .then(() => Promise.all([
+        import("../scene/machine"),
+        document.fonts.load("600 40px 'Saira Variable'"),
+      ]))
+      .then(async ([{ startMachine }]) => {
         if (gone) return;
-        live = startMachine(canvas.current, { still });
-        setMachine(live);
+        live = await startMachine(canvas.current, { still, cancelled: () => gone });
+        if (gone) live?.stop();
+        else setMachine(live);
       })
       // Without WebGL the page keeps its plain blue ground and all of its text.
       .catch(() => canvas.current && (canvas.current.hidden = true));

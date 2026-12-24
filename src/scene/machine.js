@@ -24,7 +24,10 @@ const SHOTS = {
 const ease = (t) => t * t * (3 - 2 * t);
 const clamp = (t) => Math.min(1, Math.max(0, t));
 
-export function startMachine(canvas, { still }) {
+// Gives the browser a moment to paint and to answer clicks between two pieces of work.
+const pause = () => new Promise((done) => setTimeout(done, 0));
+
+export async function startMachine(canvas, { still, cancelled }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -49,10 +52,13 @@ export function startMachine(canvas, { still }) {
   const rim = new THREE.DirectionalLight(0xa9c0ff, 0.5);
   scene.add(key, key.target, rim, rim.target);
 
+  await pause();
   const board = makeBoard(scene);
+  await pause();
   const keys = makeKeys(scene);
   const processor = makeProcessor(scene, board);
   const bits = makeBits(scene, board);
+  await pause();
   const memory = makeMemory(scene, board);
   const screen = makeScreen(scene, board);
   const moving = [keys, bits, memory, makeDisk(scene), makeFans(scene, board)];
@@ -208,9 +214,14 @@ export function startMachine(canvas, { still }) {
     // Reading a pixel back makes the browser wait until the drawing is really finished.
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
   };
-  for (let j = 0; j < ORDER.length * 2; j++) visit(j);
+  for (let j = 0; j < ORDER.length * 2; j++) {
+    await pause();
+    if (cancelled()) { renderer.dispose(); return null; }
+    visit(j);
+  }
   if (!still) {
     for (let round = 0; round < 3 && ratio > 0.8; round++) {
+      await pause();
       const began = performance.now();
       [0, 4, 6, 7].forEach(visit);
       const each = (performance.now() - began) / 4;
