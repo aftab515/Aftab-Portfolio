@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { about, certificates, education, lessons, links, projects, skills, subjects, training } from "./content";
+import { about, certificates, clientWork, education, lessons, links, projects, skills, subjects, training } from "./content";
 import Machine from "./components/Machine";
 import Lab from "./components/Lab";
 import Career from "./components/Career";
@@ -128,6 +128,18 @@ export default function App() {
 
         <section data-stop className="left" id="projects">
           <div className="column">
+            {clientWork.skills.length > 0 && (
+              <div className="client-work">
+                <h2>What I’m doing for clients now</h2>
+                {clientWork.intro && <p>{clientWork.intro}</p>}
+                <dl className="subjects">
+                  {clientWork.skills.map((s) => (
+                    <div key={s.title}><dt>{s.title}</dt><dd>{s.text}</dd></div>
+                  ))}
+                </dl>
+                {clientWork.clients.length > 0 && <p className="org">Clients: {clientWork.clients.join(", ")}</p>}
+              </div>
+            )}
             <h2>Things I’ve built</h2>
             <ul className="projects">
               {projects.map((project) => (

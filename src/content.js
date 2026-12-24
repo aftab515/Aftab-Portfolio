@@ -186,6 +186,14 @@ export const certificates = [
   { title: "Responsive Web Design", by: "freeCodeCamp", date: "Oct 2022", href: "https://freecodecamp.org/certification/Alpha0009/responsive-web-design" },
 ];
 
+// Current client work. The block appears on the site once `skills` has at least one entry:
+// { title: "Name of the skill", text: "What you do for clients with it" }
+export const clientWork = {
+  intro: "",
+  skills: [],
+  clients: [],
+};
+
 export const projects = [
   {
     title: "HireTechTalent",

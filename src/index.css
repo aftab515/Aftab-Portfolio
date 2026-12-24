@@ -128,6 +128,8 @@ tr.on td { background: var(--gold); color: var(--ink); font-weight: 700; }
 .degree p:last-child { margin-top: 0.6rem; }
 .certificates li, .ways li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; }
 .certificates span, .ways span { flex: none; color: var(--soft); }
+.client-work { margin-bottom: 5rem; }
+.client-work .subjects { margin: 1.25rem 0; }
 .projects li + li { margin-top: 2.25rem; }
 .projects h3 { font-size: 1.75rem; margin-bottom: 0.5rem; }
 .projects .org { margin-top: 0.4rem; }
