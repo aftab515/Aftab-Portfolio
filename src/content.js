@@ -186,12 +186,19 @@ export const certificates = [
   { title: "Responsive Web Design", by: "freeCodeCamp", date: "Oct 2022", href: "https://freecodecamp.org/certification/Alpha0009/responsive-web-design" },
 ];
 
-// Current client work. The block appears on the site once `skills` has at least one entry:
-// { title: "Name of the skill", text: "What you do for clients with it" }
+// Current client work. Leave `skills` empty to hide the whole block.
 export const clientWork = {
-  intro: "",
-  skills: [],
-  clients: [],
+  intro: "Alongside teaching, I do digital marketing for businesses, clinics and doctors through two agencies in Faisalabad.",
+  skills: [
+    { title: "Social media management", text: "Monthly plans, post design, captions and scheduled publishing for Facebook and Instagram." },
+    { title: "Reels and video", text: "Scripts and hooks, editing, captions and sound for short videos." },
+    { title: "Meta ads", text: "Audience research, ad copy, testing and weekly improvements on Facebook and Instagram campaigns." },
+    { title: "Brand identity", text: "Logos, colours, lettering and guidelines for clinics and hospitals." },
+  ],
+  agencies: [
+    { name: "HealthBrand Studio", href: "https://aftab515.github.io/healthbrandstudio/", text: "for doctors, clinics and hospitals" },
+    { name: "Nexora Media", href: "https://nexoramediaofficial.vercel.app/", text: "for restaurants, beauty brands, clinics and local businesses" },
+  ],
 };
 
 export const projects = [

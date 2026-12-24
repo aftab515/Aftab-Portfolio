@@ -137,7 +137,11 @@ export default function App() {
                     <div key={s.title}><dt>{s.title}</dt><dd>{s.text}</dd></div>
                   ))}
                 </dl>
-                {clientWork.clients.length > 0 && <p className="org">Clients: {clientWork.clients.join(", ")}</p>}
+                <ul className="agencies">
+                  {clientWork.agencies.map((a) => (
+                    <li key={a.name}><a href={a.href}>{a.name}</a> {a.text}</li>
+                  ))}
+                </ul>
               </div>
             )}
             <h2>Things I’ve built</h2>
