@@ -30,14 +30,16 @@ export default function Notes() {
 
   // Video captions link straight to a note (/notes#33) or a chapter (/notes#chapter-3).
   useEffect(() => {
-    const jump = () => {
+    const jump = (behavior) => {
       const id = location.hash.slice(1);
       setPicked(id);
-      if (id) document.getElementById(id)?.scrollIntoView();
+      if (id) document.getElementById(id)?.scrollIntoView({ behavior });
     };
-    document.fonts.ready.then(jump);
-    window.addEventListener("hashchange", jump);
-    return () => window.removeEventListener("hashchange", jump);
+    const follow = () => jump("auto");
+    // Someone arriving from a caption lands on the note at once, without scrolling past the rest.
+    document.fonts.ready.then(() => jump("instant"));
+    window.addEventListener("hashchange", follow);
+    return () => window.removeEventListener("hashchange", follow);
   }, []);
 
   return (
