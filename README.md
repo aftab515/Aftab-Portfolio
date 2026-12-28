@@ -19,6 +19,16 @@ the board:
 | Graphics card | Projects and skills |
 | Screen | Contact form, with the message appearing on the monitor as it is typed |
 
+## Free notes
+
+[/notes](https://aftabsadiq-portfolio.vercel.app/notes) is the Learn CS with Aftab page: 96 one-page
+O Level Computer Science notes to read or download, by topic, by chapter or all at once. The PDFs
+sit in `public/notes`, and the page builds its list from `src/notes.js`. The search also looks
+through the words inside each note, which are kept in `src/notes-words.json`.
+
+Captions can link straight to a note by its number (`/notes#33`) or to a chapter (`/notes#chapter-3`),
+so keep the numbers and the address as they are.
+
 ## Run it
 
 You need Node.js 22.

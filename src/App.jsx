@@ -43,6 +43,7 @@ export default function App() {
       <nav aria-label="Main">
         <a className="name" href="#top">Aftab Sadiq</a>
         <div>
+          <a className="notes-tab" href="./notes/">Learn CS with Aftab</a>
           {STOPS.map(([id, title]) => (
             <a key={id} href={`#${id}`} aria-current={stop === id ? "true" : undefined}>{title}</a>
           ))}
@@ -82,6 +83,10 @@ export default function App() {
             <p className="actions">
               <a className="button" href={links.preply}>Book a lesson on Preply</a>
               <a className="button plain" href={links.whatsapp}>Message me on WhatsApp</a>
+            </p>
+            <p>
+              Studying for O Levels? My 96 Computer Science notes are{" "}
+              <a href="./notes/">free to read and download</a>.
             </p>
             <h3 className="sub">What I can help you with</h3>
             <dl className="subjects">

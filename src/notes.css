@@ -1,0 +1,54 @@
+/* The free notes page. It shares the colours, type and buttons in index.css. */
+nav { background: linear-gradient(var(--board) 88%, #050c2200); }
+.notes { padding: 0 clamp(1rem, 5vw, 5rem); max-width: 90rem; margin: 0 auto; }
+.notes .hint { margin-top: 0.8rem; color: var(--soft); font-size: 1rem; }
+.notes section { scroll-margin-top: 1rem; }
+
+.notes header { display: grid; grid-template-columns: 1fr minmax(0, 0.85fr); gap: 3rem; align-items: center; padding: 8.5rem 0 5rem; }
+.course { margin-top: 1rem; font: 600 clamp(1.35rem, 2.2vw, 1.9rem)/1.25 var(--title); color: var(--gold); text-wrap: balance; }
+.notes .lead { margin-top: 1.25rem; max-width: 34rem; }
+.notes header .actions { margin-top: 1.25rem; }
+.pages { position: relative; aspect-ratio: 1.12; }
+.pages img { position: absolute; width: 58%; height: auto; border-radius: 0.3rem; box-shadow: 0 18px 40px #01030cb0; }
+.pages img:nth-child(1) { right: 0; top: 9%; transform: rotate(7deg); }
+.pages img:nth-child(2) { left: 21%; top: 4%; transform: rotate(1deg); }
+.pages img:nth-child(3) { left: 0; top: 0; transform: rotate(-5deg); }
+
+.finder { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2rem 3rem; padding: 2rem; border-radius: 0.9rem; background: var(--panel); }
+.finder label { font: 600 1.35rem/1.2 var(--title); margin-bottom: 0.8rem; }
+.finder h2 { font-size: 1.35rem; margin-bottom: 0.5rem; }
+.finder h2 span { display: block; margin-top: 0.3rem; font: 1rem var(--text); letter-spacing: 0; color: var(--soft); }
+.finder li a { display: flex; gap: 0.75rem; padding: 0.45rem 0; color: var(--print); text-decoration: none; }
+.finder li a:hover { color: var(--gold); text-decoration: underline; }
+.finder b { flex: none; width: 1.4rem; color: var(--gold); font: 600 1em/inherit var(--title); }
+.none { padding: 3rem 0 0; font-size: 1.2rem; }
+.none button { padding: 0; border: 0; background: none; color: var(--gold); text-decoration: underline; }
+
+.chapter { display: grid; grid-template-columns: minmax(0, 20rem) 1fr; gap: 2rem 4rem; padding-top: 5rem; }
+.heading { position: sticky; top: 6rem; align-self: start; }
+.heading > p:first-child { color: var(--gold); font: 600 1.15rem var(--title); }
+.heading h2 { margin: 0.4rem 0 1.5rem; font-size: clamp(1.8rem, 2.6vw, 2.4rem); }
+.chapter li { display: flex; align-items: stretch; gap: 1rem; border-top: 1px solid var(--line); scroll-margin-top: 8rem; }
+.chapter li:last-child { border-bottom: 1px solid var(--line); }
+.chapter li a { display: flex; align-items: center; min-height: 3.5rem; padding: 0.6rem 0; text-decoration: none; }
+.chapter li a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.read { flex: 1; gap: 1rem; color: var(--print); font-size: 1.125rem; line-height: 1.35; }
+.topic { flex: none; width: 2.6rem; color: var(--soft); font-variant-numeric: tabular-nums; }
+.chapter .picked { background: var(--panel); box-shadow: -0.75rem 0 var(--panel), 0.75rem 0 var(--panel); }
+.chapter .picked .topic { color: var(--gold); }
+
+.help { margin: 6rem 0 5rem; padding: 2.5rem 2rem; border-radius: 0.9rem; background: var(--panel); }
+.help h2 { margin-bottom: 0.75rem; }
+.help p { max-width: 38rem; }
+.help .actions { margin-top: 0.75rem; }
+footer p { max-width: 46rem; color: var(--soft); }
+
+@media (max-width: 899px) {
+  html { scroll-padding-top: 88px; }
+  .notes header { grid-template-columns: 1fr; gap: 2.5rem; padding: 7.5rem 0 3rem; }
+  .pages { width: min(100%, 26rem); margin-inline: auto; }
+  .finder { grid-template-columns: 1fr; padding: 1.25rem; }
+  .chapter { grid-template-columns: 1fr; gap: 1.5rem; padding-top: 4rem; }
+  .heading { position: static; }
+  .help { padding: 1.75rem 1.25rem; }
+}
