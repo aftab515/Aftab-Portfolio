@@ -47,7 +47,7 @@ export default function Notes() {
       <nav aria-label="Main">
         <a className="name" href="../">Aftab Sadiq</a>
         <div>
-          <a href="#top" aria-current="page">Learn CS with Aftab</a>
+          <a className="notes-tab" href={links.learnCs}>Learn CS with Aftab</a>
           <a href="../#teaching">About</a>
           <a href="../#try">Try it</a>
           <a href="../#experience">Experience</a>

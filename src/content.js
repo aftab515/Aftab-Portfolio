@@ -1,6 +1,7 @@
 // All the text and links on the site live here. Edit this file to update it.
 
 export const links = {
+  learnCs: "https://learncswithaftab.com/",
   email: "aftabsadiq515@gmail.com",
   whatsapp: "https://wa.me/923007920009",
   linkedin: "https://www.linkedin.com/in/aftabsadiq1/",
@@ -34,9 +35,16 @@ export const subjects = [
 
 export const about = [
   "I teach Computer Science the way I learned it: by building things, not just memorising syllabus points.",
-  "I teach O Level Computer Science and junior mathematics at The City School. I also run LearnCSwithAftab, my own tutoring practice, for students in Pakistan and abroad through Preply, TutorOcean and TeacherOn.",
+  "I teach O Level Computer Science and junior mathematics at The City School.",
   "Before teaching I was a frontend developer at NetixSol and on Upwork. I have built real interfaces, so I can show students how a concept works in practice, and that makes the theory stick.",
 ];
+
+// Shown in About after the text above, with the name as a link to the website.
+export const practice = {
+  before: "I also run ",
+  name: "Learn CS with Aftab",
+  after: ", my own tutoring practice, for students in Pakistan and abroad through Preply, TutorOcean and TeacherOn.",
+};
 
 export const skills = [
   { title: "Teaching", list: ["O Level and IGCSE", "Exam technique", "Mathematics", "Student counselling", "Online tutoring", "Mentorship"] },

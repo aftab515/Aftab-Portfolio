@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { about, certificates, clientWork, education, lessons, links, projects, skills, subjects, training } from "./content";
+import { about, certificates, clientWork, education, lessons, links, practice, projects, skills, subjects, training } from "./content";
 import Machine from "./components/Machine";
 import Lab from "./components/Lab";
 import Career from "./components/Career";
@@ -43,7 +43,7 @@ export default function App() {
       <nav aria-label="Main">
         <a className="name" href="#top">Aftab Sadiq</a>
         <div>
-          <a className="notes-tab" href="./notes/">Learn CS with Aftab</a>
+          <a className="notes-tab" href={links.learnCs}>Learn CS with Aftab</a>
           {STOPS.map(([id, title]) => (
             <a key={id} href={`#${id}`} aria-current={stop === id ? "true" : undefined}>{title}</a>
           ))}
@@ -79,6 +79,7 @@ export default function App() {
           <div className="column">
             <h2>The processor does the thinking. I teach how.</h2>
             {about.map((text) => <p key={text}>{text}</p>)}
+            <p>{practice.before}<a href={links.learnCs}>{practice.name}</a>{practice.after}</p>
             <p>{lessons}</p>
             <p className="actions">
               <a className="button" href={links.preply}>Book a lesson on Preply</a>
